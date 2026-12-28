@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Horizon Underwriting</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://script.google.com https://script.googleusercontent.com; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Spectral:wght@600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#ffffff;--panel:#f4f5fb;--ink:#14110f;--mute:#5d6070;--line:#d5d8e6;--acc:#1d2bd8;--fill:#1d2bd8;--hero:#1d2bd8;--accInk:#fff;--ok:#1f7a4d;--warn:#b0570a;--bad:#c0182e}
+@supports (color: light-dark(#000,#fff)){:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d0e18);--panel:light-dark(#f4f5fb,#161829);--ink:light-dark(#14110f,#ecebf3);--mute:light-dark(#5d6070,#a3a6ba);--line:light-dark(#d5d8e6,#3a3f62);--acc:light-dark(#1d2bd8,#8f98ff);--fill:light-dark(#1d2bd8,#2f3ad6);--hero:light-dark(#1d2bd8,#1b2170);--ok:light-dark(#1f7a4d,#5fd39a);--warn:light-dark(#b0570a,#f2a65a);--bad:light-dark(#c0182e,#ff6b7d)}}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
+h1,h2{font-family:Spectral,Georgia,serif;font-weight:600;line-height:1.05;margin:0}
+button,input,textarea,select{font:inherit;color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding:0 18px}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.gate{min-height:100vh;display:grid;place-items:center;background:var(--hero);padding:20px}
+.gate form{background:var(--bg);color:var(--ink);border-radius:16px;padding:22px;width:min(420px,100%);display:grid;gap:12px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.gate h1{font-size:30px}
+.gate p{margin:0;color:var(--mute);font-size:15px}
+.demo{background:#f2c94c;color:#14110f;text-align:center;font-size:14px;font-weight:600;padding:6px 12px}
+.who{font-size:14px;opacity:.9;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.who button{background:transparent;border:1px solid rgba(255,255,255,.5);color:#fff;border-radius:999px;padding:6px 12px;min-height:44px;cursor:pointer;font-size:13px}
+[hidden]{display:none!important}
+</style>
+<div class="gate" id="gate" hidden>
+ <form id="gateForm" novalidate>
+  <h1>Horizon Underwriting</h1>
+  <p>Enter your access code. Sai gives each team member their own.</p>
+  <label for="code">Access code
+   <input id="code" name="code" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" required>
+  </label>
+  <button class="go" type="submit" id="gateBtn">Open</button>
+  <p class="formmsg" id="gateMsg" role="status"></p>
+ </form>
+</div>
+<div id="app" hidden>
+<div class="demo" id="demoBar" hidden>Preview with sample data. Nothing here is a real underwrite.</div>
+
+<style>
+.hero{background:var(--hero);color:var(--accInk);padding:28px 0 34px}
+.hero .top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.brand{font-weight:600;letter-spacing:.01em}
+.proc{font-size:14px;background:rgba(255,255,255,.14);padding:6px 12px;border-radius:999px;display:flex;gap:8px;align-items:center}
+.dot{width:9px;height:9px;border-radius:50%;background:#bbb;flex:none}
+.dot.on{background:#5fd39a}.dot.sched{background:#f2c94c}.dot.off{background:#ffb4a0}
+.hero h1{font-size:clamp(32px,6vw,50px);max-width:16ch}
+.hero p.sub{margin:10px 0 22px;max-width:60ch;opacity:.9}
+form.req{background:var(--bg);color:var(--ink);border-radius:16px;padding:18px;box-shadow:0 10px 30px rgba(0,0,0,.18);display:grid;gap:12px}
+.row{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:760px){.row.two{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}.row.three{grid-template-columns:repeat(3,minmax(0,1fr))}}
+label{font-size:14px;font-weight:600;display:grid;gap:6px}
+label small{font-weight:400;color:var(--mute)}
+input,textarea{width:100%;font-size:16px;padding:12px 14px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);min-height:48px}
+textarea{min-height:76px;resize:vertical}
+input::placeholder,textarea::placeholder{color:var(--mute);opacity:1}
+input:focus,textarea:focus,button:focus-visible,summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px;border-color:var(--acc)}
+.go{background:var(--fill);color:#fff;border:0;border-radius:10px;padding:14px 20px;font-weight:700;font-size:17px;min-height:52px;cursor:pointer}
+.go:disabled{opacity:.55;cursor:wait}
+details.more summary{cursor:pointer;font-weight:600;color:var(--acc);min-height:44px;display:flex;align-items:center}
+summary::-webkit-details-marker{display:none}
+details.more summary::before{content:"+\00a0"}
+details.more[open] summary::before{content:"\2212\00a0"}
+.formmsg{font-size:14px;min-height:20px;margin:0}
+.formmsg.err{color:var(--bad)}.formmsg.ok{color:var(--ok)}
+</style>
+<header class="hero">
+ <div class="wrap">
+  <div class="top">
+   <span class="brand">Horizon Home Solutions · Underwriting desk</span>
+   <span class="who"><span id="whoName"></span><button type="button" id="signOut">Sign out</button></span>
+   <span class="proc" id="proc"><span class="dot" id="procDot"></span><span id="procText">Connecting…</span></span>
+  </div>
+  <h1>Get the numbers on any address.</h1>
+  <p class="sub">Type the address, hit Run numbers. We pull Redfin, Zillow and Realtor.com comps and send back ARV, rehab, max and offer.</p>
+  <form class="req" id="reqForm" novalidate>
+   <label for="addr">Property address <small>Street, city, GA and ZIP</small>
+    <input id="addr" name="addr" autocomplete="off" enterkeyhint="go" autocapitalize="words" placeholder="123 Main St, Lawrenceville, GA 30044" required>
+   </label>
+   <details class="more" id="moreBox">
+    <summary>Seller details (optional)</summary>
+    <div class="row" style="margin-top:8px">
+     <label for="notes">What the seller said needs work <small>Condition only. No seller names or phone numbers.</small>
+      <textarea id="notes" name="notes" maxlength="300" placeholder="Roof is new, HVAC needs replacing, baths dated"></textarea>
+     </label>
+    </div>
+    <div class="row three" style="margin-top:12px">
+     <label for="rehab">Rehab number if known <small>Dollars</small><input id="rehab" name="rehab" inputmode="numeric" placeholder="25000"></label>
+     <label for="bb">Beds / baths seller says<input id="bb" name="bb" placeholder="3 / 2"></label>
+     <label for="ask">Seller asking <small>Reference only</small><input id="ask" name="ask" inputmode="numeric" placeholder="250000"></label>
+    </div>
+   </details>
+   <button class="go" id="goBtn" type="submit">Run numbers</button>
+   <p class="formmsg" id="formMsg" role="status"></p>
+  </form>
+ </div>
+</header>
+
+<style>
+.queue{padding-block:30px 10px}
+.qhead{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.qhead h2{font-size:30px}
+.filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.chip{border:1.5px solid var(--line);background:var(--bg);border-radius:999px;padding:8px 14px;min-height:44px;cursor:pointer;font-weight:500}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#search{max-width:260px;min-height:44px;padding:8px 12px}
+.list{display:grid;gap:12px}
+.card{border:1.5px solid var(--line);border-radius:14px;padding:16px;background:var(--bg)}
+.card.done{border-color:color-mix(in srgb,var(--acc) 35%,var(--line))}
+.ch{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:start}
+.ad{font-weight:700;font-size:17px;overflow-wrap:anywhere}
+.by,.res,.srcs{font-size:13px;color:var(--mute);overflow-wrap:anywhere}
+.srcs{margin:8px 0 0}
+.pill{font-size:13px;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--panel);white-space:nowrap}
+.pill.queued{color:var(--mute)}.pill.working{color:var(--acc)}.pill.done{color:var(--ok)}.pill.error{color:var(--bad)}
+.eta{margin-top:10px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.clock{font-size:28px;font-weight:700;letter-spacing:-.01em}
+.bar{flex:1 1 180px;height:8px;background:var(--panel);border-radius:8px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--fill);width:0}
+.etanote{font-size:14px;color:var(--mute);width:100%}
+.nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+.num{background:var(--panel);border-radius:12px;padding:10px 8px}
+.num b{display:block;font-size:clamp(17px,5vw,24px);line-height:1.15;overflow-wrap:anywhere}
+.num span{font-size:13px;color:var(--mute)}
+.num.offer{grid-column:1/-1;padding:12px 14px;background:var(--fill);color:#fff}.num.offer span{font-size:14px;color:rgba(255,255,255,.85)}
+.num.offer b{font-size:clamp(34px,9vw,40px);line-height:1.1}
+@media(min-width:700px){.nums{grid-template-columns:minmax(0,3fr) repeat(3,minmax(0,2fr))}.num{padding:10px 12px}.num.offer{grid-column:auto}}
+.why{margin:10px 0 0;font-size:15px;overflow-wrap:anywhere}
+.notes{overflow-wrap:anywhere;margin-top:10px;font-size:14px;background:var(--panel);border-radius:10px;padding:8px 12px}.notes b{display:block;margin-bottom:2px}.notes ul{margin:0;padding-left:18px}.notes li{margin:2px 0}.topflag{margin-bottom:12px}.topflag .flag{margin-top:0}
+.mis{margin-top:10px;background:rgba(176,87,10,.14);background:color-mix(in srgb,var(--warn) 14%,transparent);color:var(--warn);border:1.5px solid var(--warn);border-radius:10px;padding:8px 12px;font-weight:700;font-size:14px;overflow-wrap:anywhere}
+.flag{overflow-wrap:anywhere;margin-top:10px;background:rgba(192,24,46,.12);background:color-mix(in srgb,var(--bad) 12%,transparent);color:var(--bad);border-radius:10px;padding:8px 12px;font-weight:600;font-size:14px}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.btn{border:1.5px solid var(--line);background:var(--bg);border-radius:10px;padding:8px 14px;min-height:44px;cursor:pointer;font-weight:600}
+details.dt{margin-top:10px}
+details.dt summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+details.dt summary::before{content:"\25B8";display:inline-block;margin-right:8px;color:var(--acc);transition:transform .15s}
+details.dt[open] summary::before{transform:rotate(90deg)}
+.swipe{display:none;margin:0 0 4px;font-size:13px;color:var(--mute)}
+@media(max-width:699px){.swipe{display:block}}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-size:13px;color:var(--mute);font-weight:600}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:14px}
+.kv dt{color:var(--mute)}.kv dd{margin:0;overflow-wrap:anywhere}
+.adj{overflow-wrap:anywhere;margin-top:10px;font-size:14px;background:var(--panel);border-radius:10px;padding:8px 12px}.adjform{margin-top:10px;display:grid;gap:10px;background:var(--panel);border-radius:12px;padding:12px}.adjform select{width:100%;font-size:16px;padding:12px 14px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);min-height:48px}.hint{font-size:14px;color:var(--warn);font-weight:600;margin-top:8px;overflow-wrap:anywhere}
+.btn:disabled{opacity:.5}
+.empty{color:var(--mute);padding:20px;border:1.5px dashed var(--line);border-radius:14px;text-align:center}
+</style>
+<main class="queue wrap">
+ <div class="qhead">
+  <h2>Requests</h2>
+  <div class="filters">
+   <button class="chip" type="button" id="fMine" aria-pressed="true">Mine</button>
+   <button class="chip" type="button" id="fAll" aria-pressed="false">All</button>
+   <input id="search" type="search" placeholder="Search address" aria-label="Search address">
+  </div>
+ </div>
+ <p class="etanote" id="qSummary" style="margin:0 0 12px"></p>
+ <p class="hint" id="alerts" style="margin:0 0 12px" hidden></p>
+ <div class="list" id="list"><div class="empty">Loading requests…</div></div>
+</main>
+
+<style>
+.help{padding-block:26px 40px;color:var(--mute);font-size:14px}
+.help h2{font-size:22px;color:var(--ink);margin-bottom:8px}
+.help dl{display:grid;grid-template-columns:minmax(0,1fr);gap:6px}
+@media(min-width:760px){.help dl{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.help dt{font-weight:700;color:var(--ink)}.help dd{margin:0 0 8px}
+</style>
+<section class="help wrap">
+ <h2>What the numbers mean</h2>
+ <dl>
+  <div><dt>ARV</dt><dd>After-repair value: what the house sells for fully fixed up, from recent sold comps nearby.</dd></div>
+  <div><dt>Rehab</dt><dd>Repair budget: what it should cost to fix the house up.</dd></div>
+  <div><dt>Max</dt><dd>The most we can pay for the house.</dd></div>
+  <div><dt>Offer</dt><dd>The price you give the seller.</dd></div>
+  <div><dt>Novation (as-is)</dt><dd>If we list it as-is instead: the confident sale price and the contract price that leaves our spread.</dd></div>
+  <div><dt>Flag</dt><dd>Only shows when something could change the deal, like a manufactured home or too few comps.</dd></div>
+ </dl>
+</section>
+
+<script>
+{
+const API='https://script.google.com/macros/s/AKfycbzjhmaB19ZhaVyK2mX-Wlz0xTx2B7deehc9bAb9j15sVO-IId2nLouMSOW8e0MFEDCTag/exec';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=n=>{if(n==null||n===''||isNaN(+n))return '—';const v=+n,a=Math.abs(v),big=a>=1000,t=Math.round(big?a/1000:a);return (v<0&&t?'-':'')+'$'+t+(big?'K':'')};
+const moneyFull=n=>(n==null||n===''||isNaN(+n))?'—':'$'+Math.round(+n).toLocaleString();
+const num=s=>{const m=/^(\d+\.?\d*|\.\d+)([km]?)$/.exec(String(s??'').replace(/[$,\s]/g,'').toLowerCase());if(!m)return null;const v=parseFloat(m[1])*(m[2]==='k'?1e3:m[2]==='m'?1e6:1);return isFinite(v)?Math.round(v):null};
+const ts=v=>{if(typeof v==='number')return isFinite(v)?v:0;if(typeof v==='string'&&v.trim()){const n=Number(v);if(isFinite(n))return n;const p=Date.parse(v);return isNaN(p)?0:p}return 0};
+const DEF_AVG=8,DEMO=!API;
+let code='',me='',admin=false,reqs=[],jobs={},ovr={},meta={},filter=DEMO?'all':'mine',q='',adjOpen=null,seen={},loaded=false,busy=false,again=false,lastOk=0,lastFail=0,sig='',msgTimer=0,pollTimer=0;
+const sent=new Set();
+const NUM_MSG='Enter a number, like 25000 or 25k.',ADDR_MSG='Enter the full address with city, GA and ZIP.',LOCK_MSG='Too many wrong tries. Try again in an hour.',NODEV_MSG='This browser is blocking saved data. Turn off private browsing and try again.',CODE_MSG='That code did not work. Check it with Sai.',LIMIT_MSG='This address has already been run 10 times today. Tell Sai.',DESK_MSG='The underwriting desk is not answering. Trying again…',STALE_MSG='The underwriting computer has not picked this up yet. Your request is saved. Tell Sai if this lasts.';
+const offline=()=>navigator.onLine===false;
+const dev=(()=>{try{let d=localStorage.getItem('hz_dev');if(!/^[a-f0-9]{32}$/.test(d||'')){d=[...crypto.getRandomValues(new Uint8Array(16))].map(b=>b.toString(16).padStart(2,'0')).join('');localStorage.setItem('hz_dev',d);if(localStorage.getItem('hz_dev')!==d)return ''}return d}catch(e){return ''}})();
+const codeMsg=()=>dev?CODE_MSG:NODEV_MSG;
+const store={get(){try{return localStorage.getItem('hz_code')||''}catch(e){return ''}},set(v){try{localStorage.setItem('hz_code',v)}catch(e){}},clear(){try{localStorage.removeItem('hz_code')}catch(e){}}};
+
+/* ---------- data layer ---------- */
+const demo={seq:3,rows:[
+ {id:'d2',address:'123 Sample St, Lawrenceville, GA 30044',notes:'Roof is new, baths dated',rehabHint:null,bedsBaths:'3 / 2',askingPrice:null,by:'Sample',createdAt:Date.now()-36e5,
+  job:{status:'done',step:'Done',startedAt:Date.now()-35e5,finishedAt:Date.now()-30e5,result:{arv:335000,rehab:30000,max:200000,offer:180000,why:'Sample result so you can see the layout.',flag:'',subject:'3 bed / 2 bath, 1,850 sf, built 1998',resolved:'123 Sample St, Lawrenceville, GA 30044 (Gwinnett County)',cost:'Sample',sources:{redfin:true,zillow:true,realtor:true},
+   comps:[{address:'101 Example Ct',sold:'9/12/26',price:340000,bb:'3/2',sf:1880,mi:0.3,adj:340000,note:'Renovated kitchen'},{address:'77 Demo Ln',sold:'8/2/26',price:332000,bb:'3/2',sf:1790,mi:0.5,adj:332000,note:'New floors, paint'},{address:'9 Mock Way',sold:'10/20/26',price:329000,bb:'4/2',sf:1900,mi:0.8,adj:319000,note:'Updated baths'}],
+   novation:{sell:300000,contract:240000,note:'Sample'}}},override:null}
+]};
+function demoTick(){const now=Date.now();for(const r of demo.rows){if(!r.job&&now-r.createdAt>6000)r.job={status:'working',step:'Pulling comps',startedAt:now};else if(r.job&&r.job.status==='working'){const t=now-r.job.startedAt;r.job.step=t<8000?'Pulling comps':t<16000?'Checking Zillow and Realtor.com':'Final check';if(t>24000)r.job={status:'done',step:'Done',startedAt:r.job.startedAt,finishedAt:now,result:{arv:310000,rehab:25000,max:185000,offer:165000,why:'Sample result. Real numbers come from the underwriting computer.',flag:'',subject:'Sample',sources:{redfin:true,zillow:true,realtor:true},comps:[],novation:null}}}}}
+async function api(action,body){
+ if(DEMO){
+  demoTick();
+  if(action==='list')return {ok:true,me:'You',admin:true,requests:JSON.parse(JSON.stringify(demo.rows)),meta:{lastBeat:Date.now(),mode:demo.rows.some(r=>r.job&&r.job.status==='working')?'running':'idle',avgMinutes:.4}};
+  if(action==='submit'){demo.rows.push({id:'d'+(demo.seq++),address:body.address,notes:body.notes,rehabHint:body.rehabHint,bedsBaths:body.bedsBaths,askingPrice:body.askingPrice,by:'You',createdAt:Date.now(),job:null,override:null});return {ok:true}}
+  if(action==='cancel'){demo.rows=demo.rows.filter(r=>r.id!==body.id);return {ok:true}}
+  if(action==='adjust'){const r=demo.rows.find(x=>x.id===body.id);if(!r||!r.job||!r.job.result)return {ok:false,error:'id'};const p=r.override||r.job.result;r.override={arv:body.arv,rehab:body.rehab,max:p.max,offer:p.offer,reason:body.reason,note:body.note,by:'You',at:Date.now()};return {ok:true}}
+  return {ok:false,error:'unknown'};
+ }
+ const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),20000);
+ try{
+  const res=await fetch(API,{method:'POST',redirect:'follow',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action,code,dev,...(body||{})}),signal:ctl.signal});
+  const text=await res.text();let d;
+  try{d=JSON.parse(text)}catch(e){throw new Error('server')}
+  if(!d||typeof d!=='object'||Array.isArray(d))throw new Error('server');
+  return d;
+ }finally{clearTimeout(timer)}
+}
+function applyList(d){
+ me=String(d.me||'');admin=!!d.admin;
+ const m=d.meta&&typeof d.meta==='object'?d.meta:{};
+ meta={lastBeat:ts(m.lastBeat),mode:String(m.mode||''),avgMinutes:Number(m.avgMinutes)||0};
+ const prev=seen;seen={};jobs={};ovr={};
+ reqs=(Array.isArray(d.requests)?d.requests:[]).filter(Boolean).map(r=>{const id=String(r.id);
+  if(r.job&&typeof r.job==='object')jobs[id]={...r.job,startedAt:ts(r.job.startedAt),finishedAt:ts(r.job.finishedAt)};
+  if(r.override&&typeof r.override==='object')ovr[id]=r.override;
+  return {id,address:String(r.address??''),notes:r.notes,rehabHint:r.rehabHint,bedsBaths:r.bedsBaths,askingPrice:r.askingPrice,submittedBy:r.by,createdAt:ts(r.createdAt)}});
+ for(const r of reqs){seen[r.id]=statusOf(r);if(loaded&&seen[r.id]==='done'&&prev[r.id]&&prev[r.id]!=='done'&&r.submittedBy===me&&document.hidden)document.title='Numbers ready · Horizon Underwriting'}
+ loaded=true;lastOk=Date.now();$('whoName').textContent=me?'Signed in as '+me:'';
+ const al=admin&&Array.isArray(d.alerts)?d.alerts.filter(a=>a&&typeof a==='object'):[],alText=al.map(a=>new Date(ts(a.at)).toLocaleString([],{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+': '+String(a.text||'')).join(' | ');
+ $('alerts').hidden=!al.length;if($('alerts').textContent!==alText)$('alerts').textContent=alText;
+ renderProc();renderSummary();
+ if(curSig()!==sig&&!(adjOpen!=null&&document.querySelector('.adjform')))render();
+}
+async function refresh(){
+ if(!code)return;if(busy){again=true;return}busy=true;
+ try{
+  const c=code,d=await api('list');
+  if(code!==c)return;
+  if(!d.ok){if(d.error==='code'||d.error==='locked'){showGate(d.error==='locked'?LOCK_MSG:codeMsg())}else{lastFail=Date.now();if(!loaded)$('list').innerHTML='<div class="empty">Could not load requests. Trying again…</div>'}return}
+  applyList(d);
+ }catch(e){if(!code)return;lastFail=Date.now();if(!loaded)$('list').innerHTML='<div class="empty">'+(offline()?'Could not connect. Check your internet and try again.':DESK_MSG)+'</div>'}
+ finally{busy=false;schedule();if(again){again=false;refresh()}}
+}
+const active=r=>['queued','working'].includes(statusOf(r));
+function pollMs(){if(DEMO)return 2000;return (lastFail>lastOk||reqs.some(active))?8000:30000}
+function schedule(){clearTimeout(pollTimer);pollTimer=setTimeout(()=>{schedule();if(!document.hidden||reqs.some(r=>r.submittedBy===me&&active(r)))refresh()},pollMs())}
+addEventListener('visibilitychange',()=>{if(!document.hidden){document.title='Horizon Underwriting';refresh()}});
+
+/* ---------- gate ---------- */
+function showGate(m){code='';store.clear();reqs=[];jobs={};ovr={};seen={};meta={};loaded=false;sig='';adjOpen=null;$('list').innerHTML='<div class="empty">Loading requests…</div>';$('app').hidden=true;$('gate').hidden=false;$('gateMsg').textContent=m||'';$('gateMsg').className='formmsg '+(m?'err':'');$('gateBtn').disabled=false;setTimeout(()=>$('code').focus(),50)}
+function showApp(){$('gate').hidden=true;$('app').hidden=false;$('demoBar').hidden=!DEMO}
+function authFail(d){if(d&&d.error==='code'){showGate(codeMsg());return true}return false}
+$('gateForm').addEventListener('submit',async e=>{e.preventDefault();const v=$('code').value.trim();if(v.length<4){$('gateMsg').textContent='Enter your access code.';$('gateMsg').className='formmsg err';return}
+ if($('gateBtn').disabled)return;
+ code=v;busy=true;$('gateBtn').disabled=true;$('gateMsg').textContent='Checking…';$('gateMsg').className='formmsg';
+ try{const d=await api('list');if(d.ok){store.set(v);$('code').value='';$('gateMsg').textContent='';$('gateBtn').disabled=false;showApp();loaded=false;sig='';applyList(d);schedule()}else showGate(d.error==='locked'?LOCK_MSG:codeMsg())}catch(err){showGate(offline()?'Could not connect. Check your internet and try again.':'The underwriting desk is not answering. Try again in a minute.')}
+ finally{busy=false;again=false}});
+$('signOut').onclick=()=>showGate('');
+
+/* ---------- view ---------- */
+function procState(){const beat=meta.lastBeat||0,age=(Date.now()-beat)/60000;return {live:!!beat&&age<3,avg:meta.avgMinutes||DEF_AVG}}
+function renderProc(){
+ const p=procState(),off=meta.mode==='offline';let c,t;
+ if(!loaded){c='';t='Connecting…'}
+ else if(lastFail>lastOk&&Date.now()-lastOk>30000){c='off';t='Connection lost · numbers may be out of date'}
+ else{c=off?'off':p.live?'on':'sched';t=off?'Paused · requests are saved':p.live&&meta.mode==='running'?'Working on requests':'Ready · starts when you submit'}
+ c=('dot '+c).trim();if($('procDot').className!==c)$('procDot').className=c;
+ if($('procText').textContent!==t)$('procText').textContent=t;
+}
+function renderSummary(){
+ const open=reqs.filter(active).length,t=!loaded?'':open?open+' request'+(open>1?'s':'')+' in line. Each takes about '+Math.max(1,Math.round(procState().avg))+' min.':'No one in line right now.';
+ if($('qSummary').textContent!==t)$('qSummary').textContent=t;
+}
+const ordered=()=>reqs.slice().sort((a,b)=>(a.createdAt||0)-(b.createdAt||0));
+const statusOf=r=>(jobs[r.id]&&jobs[r.id].status)||'queued';
+const shown=r=>{const res=(jobs[r.id]||{}).result||{},o=ovr[r.id];return o?{...res,arv:o.arv,rehab:o.rehab,max:o.max,offer:o.offer}:res};
+const curSig=()=>JSON.stringify([reqs,jobs,ovr,meta.mode,me,admin]);
+function etaFor(r){
+ const p=procState(),list=ordered().filter(active);
+ const idx=list.findIndex(x=>x.id===r.id);if(idx<0)return null;
+ let mins=0;const now=Date.now();
+ const cur=list.find(x=>statusOf(x)==='working');
+ if(cur&&cur.id!==r.id){const st=jobs[cur.id].startedAt||cur.createdAt||now;mins+=Math.max(1,p.avg-(now-st)/60000)}
+ const ahead=list.slice(0,idx).filter(x=>statusOf(x)==='queued').length;mins+=ahead*p.avg;
+ if(statusOf(r)==='working'){const st=jobs[r.id].startedAt||r.createdAt||now;return {mins:Math.max(0,p.avg-(now-st)/60000),pos:0,working:true,total:p.avg}}
+ if(meta.mode==='offline'||(!p.live&&r.createdAt&&now-r.createdAt>15*60000))return {stalled:true,pos:ahead+1,working:false};
+ mins+=p.avg+(cur?0:1);
+ return {mins,pos:ahead+1,working:false,total:mins};
+}
+function etaView(r){
+ const e=etaFor(r);if(!e)return null;
+ if(e.stalled)return {clock:'—',note:STALE_MSG,pct:0,over:false};
+ if(e.working){const over=e.mins<=0,step=(jobs[r.id]||{}).step;return {clock:over?'Any minute':fmtClock(e.mins),note:over?'Taking a little longer than usual.':'Working on it now'+(step?' · '+step:'')+'. About '+Math.max(1,Math.round(e.mins))+' min left.',pct:Math.min(100,100*(1-e.mins/e.total)),over}}
+ return {clock:fmtClock(e.mins),note:'#'+e.pos+' in line · about '+Math.max(1,Math.round(e.mins))+' min.',pct:0,over:false};
+}
+function fmtClock(m){if(m==null)return '—';const s=Math.max(0,Math.round(m*60));const h=Math.floor(s/3600),mm=Math.floor(s%3600/60),ss=s%60;return (h?h+':'+String(mm).padStart(2,'0'):mm)+':'+String(ss).padStart(2,'0')}
+const SITES={redfin:'Redfin',zillow:'Zillow',realtor:'Realtor.com','realtor.com':'Realtor.com',realtorcom:'Realtor.com',fmls:'FMLS'};
+const siteName=k=>SITES[String(k).toLowerCase()]||String(k).charAt(0).toUpperCase()+String(k).slice(1);
+const str=v=>typeof v==='string'?v.trim():'';
+const text=v=>typeof v==='number'&&isFinite(v)?String(v):str(v);
+const addrKey=a=>{a=String(a??'');const m=/(^|[\s,;:(#])(\d+)[A-Za-z]?(?:-\w+)?\s+[A-Za-z]/.exec(a),f=m?null:/\d+/.exec(a);if(!m&&!f)return {n:'',zip:''};const n=m?m[2]:f[0],end=m?m.index+m[1].length+n.length:f.index+n.length;let zip='',z;const re=/(^|\D)(\d{5})(?!\d)/g;re.lastIndex=end;while((z=re.exec(a)))zip=z[2];return {n:n.replace(/^0+(?=\d)/,''),zip}};
+const mismatch=(typed,resolved)=>{if(!resolved)return false;const t=addrKey(typed),r=addrKey(resolved);return !!((t.n&&r.n&&t.n!==r.n)||(t.zip&&r.zip&&t.zip!==r.zip))};
+const MIS_MSG='Data source matched a different address - check before quoting';
+const rerunBtn=id=>sent.has(id)?'<button class="btn" disabled>Queued again</button>':`<button class="btn" data-rerun="${esc(id)}">Run again</button>`;
+function card(r){
+ const j=jobs[r.id]||{},s0=statusOf(r),st=['queued','working','done','error'].includes(s0)?s0:'error',res=j.result||{};
+ const mine=me&&r.submittedBy===me;let body='',top='',under='';
+ if(st==='queued'||st==='working'){
+  const v=etaView(r)||{clock:'—',note:'',pct:0,over:false};
+  body=`<div class="eta"><span class="clock" data-clock="${esc(r.id)}" data-over="${v.over?1:0}">${esc(v.clock)}</span><span class="bar"><i style="width:${v.pct}%"></i></span><span class="etanote">${esc(v.note)}</span></div>`;
+  if((mine||admin)&&st==='queued')body+=`<div class="acts"><button class="btn" data-cancel="${esc(r.id)}">Cancel request</button></div>`;
+ }else if(st==='error'){
+  body=`<div class="flag">Couldn't finish: ${esc(j.error||'unknown problem')}</div><div class="acts">${rerunBtn(r.id)}</div>`;
+ }else{
+  const comps=Array.isArray(res.comps)?res.comps.filter(Boolean):[],nov=res.novation&&typeof res.novation==='object'?res.novation:null,o=ovr[r.id],sh=shown(r);
+  const srcs=Array.isArray(res.sources)?Object.fromEntries(res.sources.map(str).filter(Boolean).map(k=>[k,true])):res.sources&&typeof res.sources==='object'?res.sources:{};
+  const srcOf=on=>[...new Set(Object.keys(srcs).filter(k=>!!srcs[k]===on).map(siteName))].join(', ');
+  const src=srcOf(true),unread=srcOf(false),resolved=str(res.resolved),cost=text(res.cost);
+  const notes=(Array.isArray(res.notes)?res.notes:[res.notes]).map(str).filter(Boolean).slice(0,8);
+  if(res.flag)top=`<div class="topflag"><div class="flag">FLAG: ${esc(res.flag)}</div><div class="hint">Check with Sai or Greg before you make this offer.</div></div>`;
+  if(resolved)under=`<div class="res">Matched: ${esc(resolved)}</div>`;
+  body=`${mismatch(r.address,resolved)?`<div class="mis" role="alert">${MIS_MSG}</div>`:''}<div class="nums">
+   <div class="num offer"><span>Offer</span><b>${money(sh.offer)}</b></div>
+   <div class="num"><span>Max</span><b>${money(sh.max)}</b></div>
+   <div class="num"><span>ARV</span><b>${money(sh.arv)}</b></div>
+   <div class="num"><span>Rehab</span><b>${money(sh.rehab)}</b></div></div>
+   ${src?`<p class="srcs">Read: ${esc(src)}</p>`:''}
+   ${o?`<div class="adj">Adjusted by ${esc(o.by)}: ${esc(o.reason)}${o.note?' · '+esc(o.note):''}. Original: ARV ${money(res.arv)}, rehab ${money(res.rehab)}, offer ${money(res.offer)}.</div>`:''}
+   ${res.why?`<p class="why">${esc(res.why)}</p>`:''}
+   ${notes.length?`<div class="notes"><b>Notes</b><ul>${notes.map(n=>`<li>${esc(n)}</li>`).join('')}</ul></div>`:''}
+   <div class="acts"><button class="btn" data-copy="${esc(r.id)}">Copy for text</button>${rerunBtn(r.id)}${admin?`<button class="btn" data-adj="${esc(r.id)}">Adjust numbers</button>`:''}</div>
+   ${adjOpen===r.id?`<form class="adjform" data-adjform="${esc(r.id)}" novalidate><div class="row three"><label>ARV<input name="arv" inputmode="numeric" value="${esc(sh.arv??'')}"></label><label>Rehab<input name="rehab" inputmode="numeric" value="${esc(sh.rehab??'')}"></label><label>Why<select name="reason"><option>Comp was wrong</option><option>Condition is different</option><option>Rehab is different</option><option>County facts were wrong</option><option>Other</option></select></label></div><label>Note <small>Optional</small><input name="note" maxlength="200"></label><div class="acts" style="margin:0"><button class="go" type="submit" style="min-height:44px;padding:8px 16px;font-size:16px">Save adjustment</button><button class="btn" type="button" data-adjx="1">Close</button></div><p class="formmsg" role="status">Max and offer update when you save.</p></form>`:''}
+   ${comps.length?`<details class="dt"><summary>Comps (${comps.length})</summary><p class="swipe">Swipe to see more →</p><div class="scroll"><table><thead><tr><th>Address</th><th>Sold</th><th>Price</th><th>Bd/Ba</th><th>Sq ft</th><th>Miles</th><th>Adjusted</th><th>Notes</th></tr></thead><tbody>${comps.map(c=>`<tr><td>${esc(c.address)}</td><td>${esc(c.sold)}</td><td>${moneyFull(c.price)}</td><td>${esc(c.bb)}</td><td>${esc(c.sf)}</td><td>${esc(c.mi)}</td><td>${moneyFull(c.adj)}</td><td>${esc(c.note)}</td></tr>`).join('')}</tbody></table></div></details>`:''}
+   ${nov?`<details class="dt"><summary>Novation (as-is)</summary><dl class="kv"><dt>Confident sale</dt><dd>${moneyFull(nov.sell)}</dd><dt>Contract for spread</dt><dd>${moneyFull(nov.contract)}</dd>${nov.note?`<dt>Note</dt><dd>${esc(nov.note)}</dd>`:''}</dl></details>`:''}
+   <details class="dt"><summary>Inputs and run details</summary><dl class="kv">
+    <dt>Seller notes</dt><dd>${esc(r.notes||'—')}</dd><dt>Rehab given</dt><dd>${moneyFull(r.rehabHint)}</dd><dt>Beds/baths said</dt><dd>${esc(r.bedsBaths||'—')}</dd><dt>Seller asking</dt><dd>${moneyFull(r.askingPrice)}</dd>
+    ${res.subject?`<dt>Subject (county)</dt><dd>${esc(res.subject)}</dd>`:''}${resolved?`<dt>Data source matched</dt><dd>${esc(resolved)}</dd>`:''}${src?`<dt>Sites read</dt><dd>${esc(src)}</dd>`:''}${unread?`<dt>Not read</dt><dd>${esc(unread)}</dd>`:''}${cost?`<dt>Run cost</dt><dd>${esc(cost)}</dd>`:''}
+    <dt>Finished</dt><dd>${j.finishedAt?new Date(j.finishedAt).toLocaleString():'—'}</dd></dl></details>`;
+ }
+ return `<article class="card ${st}" data-id="${esc(r.id)}">${top}<div class="ch"><div><div class="ad">${esc(r.address)}</div>${under}<div class="by">${esc(r.submittedBy||'Someone')} · ${r.createdAt?new Date(r.createdAt).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):''}</div></div><span class="pill ${st}">${{queued:'Queued',working:'In progress',done:'Done',error:'Needs a look'}[st]}</span></div>${body}</article>`;
+}
+function visible(){let l=ordered().reverse();if(filter==='mine'&&me)l=l.filter(r=>r.submittedBy===me);if(q)l=l.filter(r=>(r.address||'').toLowerCase().includes(q));return l}
+function render(){
+ sig=curSig();renderProc();renderSummary();
+ const l=visible();
+ const keep=[...document.querySelectorAll('details.dt[open]')].map(d=>d.closest('.card').dataset.id+'|'+d.querySelector('summary').textContent.replace(/\d+/g,''));
+ $('list').innerHTML=l.length?l.map(card).join(''):`<div class="empty">${filter==='mine'?'You have no requests yet. Run your first address above.':'No requests yet.'}</div>`;
+ document.querySelectorAll('details.dt').forEach(d=>{if(keep.includes(d.closest('.card').dataset.id+'|'+d.querySelector('summary').textContent.replace(/\d+/g,'')))d.open=true});
+}
+function tick(){
+ document.querySelectorAll('[data-clock]').forEach(el=>{const r=reqs.find(x=>x.id===el.dataset.clock);if(!r)return;const v=etaView(r);if(!v)return;
+  if(el.textContent!==v.clock)el.textContent=v.clock;
+  const ov=v.over?'1':'0';if(el.dataset.over!==ov)el.dataset.over=ov;
+  const box=el.closest('.eta'),n=box&&box.querySelector('.etanote'),b=box&&box.querySelector('.bar i');
+  if(n&&n.textContent!==v.note)n.textContent=v.note;
+  if(b)b.style.width=v.pct+'%'});
+ renderProc();
+}
+function setFilter(f){filter=f;$('fMine').setAttribute('aria-pressed',String(f==='mine'));$('fAll').setAttribute('aria-pressed',String(f==='all'))}
+$('fMine').onclick=()=>{setFilter('mine');render()};
+$('fAll').onclick=()=>{setFilter('all');render()};
+$('search').oninput=e=>{q=e.target.value.trim().toLowerCase();render()};
+
+/* ---------- actions ---------- */
+function msg(t,cls){clearTimeout(msgTimer);$('formMsg').textContent=t;$('formMsg').className='formmsg '+(cls||'')}
+function cardMsg(b,t){const a=b.closest('.acts');if(!a)return;let p=a.nextElementSibling;if(!p||!p.hasAttribute('data-cardmsg')){p=document.createElement('p');p.className='formmsg err';p.setAttribute('role','status');p.setAttribute('data-cardmsg','1');a.after(p)}p.textContent=t}
+const failText=(d,fallback)=>d&&d.error==='limit'?LIMIT_MSG:d&&d.error==='locked'?LOCK_MSG:d&&d.error==='full'?'The line is full right now. Try again in a few minutes.':d&&d.error==='address'?ADDR_MSG:fallback;
+const addrOk=a=>a.length<=120&&/^\d+\S*\s+\S/.test(a)&&/\bGA\b/i.test(a)&&/(^|\s|,)\d{5}(-\d{4})?$/.test(a);
+let pendingDup=null;
+const normOf=a=>a.toLowerCase().replace(/[^a-z0-9]/g,'');
+$('reqForm').addEventListener('submit',async e=>{
+ e.preventDefault();
+ if($('goBtn').disabled)return;
+ const address=$('addr').value.trim().replace(/\s+/g,' ');
+ if(!addrOk(address)){msg(ADDR_MSG,'err');$('addr').focus();return}
+ for(const id of ['rehab','ask'])if($(id).value.trim()&&num($(id).value)==null){$('moreBox').open=true;msg(NUM_MSG,'err');$(id).focus();return}
+ const norm=normOf(address);
+ const dup=ordered().reverse().find(r=>normOf(r.address||'')===norm&&(Date.now()-(r.createdAt||0))<14*864e5);
+ if(dup&&pendingDup!==dup.id){pendingDup=dup.id;msg('This address was already run on '+new Date(dup.createdAt).toLocaleDateString()+'. Check the request below, or press Run anyway to run it again.','');$('goBtn').textContent='Run anyway';setFilter('all');q=(dup.address||'').toLowerCase();$('search').value=dup.address;render();return}
+ $('goBtn').disabled=true;msg('Sending…');
+ try{
+  const d=await api('submit',{address,notes:$('notes').value.trim().slice(0,300),rehabHint:num($('rehab').value),bedsBaths:$('bb').value.trim().slice(0,20),askingPrice:num($('ask').value)});
+  if(!d.ok){if(authFail(d))return;msg(failText(d,'Could not send. Try again.'),'err');return}
+  $('reqForm').reset();$('moreBox').open=false;pendingDup=null;$('goBtn').textContent='Run numbers';setFilter('mine');q='';$('search').value='';
+  msg('Got it. You are in line. Your numbers show below when they are ready.','ok');
+  msgTimer=setTimeout(()=>{if($('formMsg').classList.contains('ok'))msg('')},6000);
+  await refresh();setTimeout(()=>{const f=$('list').firstElementChild;if(f)f.scrollIntoView({behavior:'smooth',block:'start'})},300);
+ }catch(err){msg(offline()?'Could not send. Check your internet and try again.':'Could not send. The underwriting desk is not answering. Try again.','err')}
+ finally{$('goBtn').disabled=false}
+});
+$('list').addEventListener('click',async e=>{
+ const b=e.target.closest('button');if(!b||b.disabled)return;
+ if(b.dataset.adj){adjOpen=adjOpen===b.dataset.adj?null:b.dataset.adj;render();return}
+ if(b.dataset.adjx){adjOpen=null;if(document.activeElement)document.activeElement.blur();render();return}
+ if(b.dataset.cancel){b.disabled=true;let d=null;
+  try{d=await api('cancel',{id:b.dataset.cancel})}catch(err){}
+  if(d&&d.ok){await refresh();return}
+  if(authFail(d))return;
+  b.disabled=false;cardMsg(b,d&&d.error==='locked'?LOCK_MSG:'Could not cancel. Try again.');return}
+ if(b.dataset.rerun){const id=b.dataset.rerun,r=reqs.find(x=>x.id===id);if(!r||sent.has(id))return;
+  if(!confirm('Run '+r.address+' again?'))return;
+  if(sent.has(id))return;
+  sent.add(id);b.disabled=true;b.textContent='Queued again';let d=null;
+  try{d=await api('submit',{address:r.address,notes:r.notes||'',rehabHint:r.rehabHint??null,bedsBaths:r.bedsBaths||'',askingPrice:r.askingPrice??null,rerunOf:id})}catch(err){}
+  if(d&&d.ok){refresh();return}
+  sent.delete(id);
+  if(authFail(d))return;
+  if(!b.isConnected){render();return}
+  b.disabled=false;b.textContent='Run again';cardMsg(b,failText(d,'Could not queue. Try again.'));return}
+ if(b.dataset.copy){const r=reqs.find(x=>x.id===b.dataset.copy);if(!r)return;const res=shown(r),raw=(jobs[r.id]||{}).result||{},f=raw.flag,mis=mismatch(r.address,str(raw.resolved));
+  const t=[r.address,'','ARV: '+money(res.arv),'Rehab: '+money(res.rehab),'Max: '+money(res.max),'Offer: '+money(res.offer)].concat(f?['','FLAG: '+f]:[],mis?['',MIS_MSG]:[]).join('\n');
+  try{await navigator.clipboard.writeText(t);b.textContent='Copied'}catch(err){b.textContent='Copy blocked: select text manually'}
+  setTimeout(()=>b.textContent='Copy for text',1800)}
+});
+$('list').addEventListener('submit',async e=>{
+ const f=e.target.closest('[data-adjform]');if(!f)return;e.preventDefault();
+ const id=f.dataset.adjform,m=f.querySelector('.formmsg'),btn=f.querySelector('button[type=submit]');
+ if(btn.disabled)return;
+ const say=t=>{m.textContent=t;m.className='formmsg err'};
+ for(const i of [f.arv,f.rehab])if(i.value.trim()&&num(i.value)==null){say(NUM_MSG);i.focus();return}
+ const arv=num(f.arv.value),rehab=num(f.rehab.value);
+ if(!arv||rehab==null||arv<20000){say('Enter ARV and rehab in dollars.');return}
+ btn.disabled=true;let d=null;
+ try{d=await api('adjust',{id,arv,rehab,reason:f.reason.value,note:f.note.value.trim().slice(0,200)})}catch(err){}
+ if(d&&d.ok){adjOpen=null;if(document.activeElement)document.activeElement.blur();render();await refresh();return}
+ if(authFail(d))return;
+ btn.disabled=false;say(d&&d.error==='admin'?'Only Sai or Greg can adjust numbers.':d&&d.error==='locked'?LOCK_MSG:'Could not save. Try again.');
+});
+
+/* ---------- start ---------- */
+setFilter(filter);
+code=store.get();
+if(DEMO&&!code)code='preview';
+if(code){showApp();refresh()}else showGate('');
+schedule();
+setInterval(tick,1000);
+}
+</script>
+</div>
+</body>
+</html>
