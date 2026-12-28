@@ -126,6 +126,7 @@ details.more[open] summary::before{content:"\2212\00a0"}
 .pill{font-size:13px;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--panel);white-space:nowrap}
 .pill.queued{color:var(--mute)}.pill.working{color:var(--acc)}.pill.done{color:var(--ok)}.pill.error{color:var(--bad)}
 .eta{margin-top:10px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.stepnow{flex:0 0 100%;font-weight:700;font-size:16px;color:var(--acc);margin-bottom:4px}.stepnow:empty{display:none}
 .clock{font-size:28px;font-weight:700;letter-spacing:-.01em}
 .bar{flex:1 1 180px;height:8px;background:var(--panel);border-radius:8px;overflow:hidden}
 .bar i{display:block;height:100%;background:var(--fill);width:0}
@@ -312,13 +313,14 @@ function etaFor(r){
 function etaView(r){
  const e=etaFor(r);if(!e)return null;
  if(e.stalled)return {clock:'—',note:STALE_MSG,pct:0,over:false};
- if(e.working){const over=e.mins<=0,step=(jobs[r.id]||{}).step;return {clock:over?'Any minute':fmtClock(e.mins),note:over?'Taking a little longer than usual.':'Working on it now'+(step?' · '+step:'')+'. About '+Math.max(1,Math.round(e.mins))+' min left.',pct:Math.min(100,100*(1-e.mins/e.total)),over}}
+ if(e.working){const over=e.mins<=0,step=str((jobs[r.id]||{}).step),si=STEPS.indexOf(step);return {stepText:step?(si>=0?'Step '+(si+1)+' of '+STEPS.length+' · ':'')+step:'Starting',clock:over?'Any minute':fmtClock(e.mins),note:over?'Taking a little longer than usual.':'About '+Math.max(1,Math.round(e.mins))+' min left.',pct:Math.min(100,100*(1-e.mins/e.total)),over}}
  return {clock:fmtClock(e.mins),note:'#'+e.pos+' in line · about '+Math.max(1,Math.round(e.mins))+' min.',pct:0,over:false};
 }
 function fmtClock(m){if(m==null)return '—';const s=Math.max(0,Math.round(m*60));const h=Math.floor(s/3600),mm=Math.floor(s%3600/60),ss=s%60;return (h?h+':'+String(mm).padStart(2,'0'):mm)+':'+String(ss).padStart(2,'0')}
 const SITES={redfin:'Redfin',zillow:'Zillow',realtor:'Realtor.com','realtor.com':'Realtor.com',realtorcom:'Realtor.com',fmls:'FMLS'};
 const siteName=k=>SITES[String(k).toLowerCase()]||String(k).charAt(0).toUpperCase()+String(k).slice(1);
 const str=v=>typeof v==='string'?v.trim():'';
+const STEPS=['Pulling comps','Checking Redfin, Zillow and public record','Reading listings','Checking condition','Agents reviewing','Final check'];
 const text=v=>typeof v==='number'&&isFinite(v)?String(v):str(v);
 const addrKey=a=>{a=String(a??'');const m=/(^|[\s,;:(#])(\d+)[A-Za-z]?(?:-\w+)?\s+[A-Za-z]/.exec(a),f=m?null:/\d+/.exec(a);if(!m&&!f)return {n:'',zip:''};const n=m?m[2]:f[0],end=m?m.index+m[1].length+n.length:f.index+n.length;let zip='',z;const re=/(^|\D)(\d{5})(?!\d)/g;re.lastIndex=end;while((z=re.exec(a)))zip=z[2];return {n:n.replace(/^0+(?=\d)/,''),zip}};
 const mismatch=(typed,resolved)=>{if(!resolved)return false;const t=addrKey(typed),r=addrKey(resolved);return !!((t.n&&r.n&&t.n!==r.n)||(t.zip&&r.zip&&t.zip!==r.zip))};
@@ -329,7 +331,7 @@ function card(r){
  const mine=me&&r.submittedBy===me;let body='',top='',under='';
  if(st==='queued'||st==='working'){
   const v=etaView(r)||{clock:'—',note:'',pct:0,over:false};
-  body=`<div class="eta"><span class="clock" data-clock="${esc(r.id)}" data-over="${v.over?1:0}">${esc(v.clock)}</span><span class="bar"><i style="width:${v.pct}%"></i></span><span class="etanote">${esc(v.note)}</span></div>`;
+  body=`<div class="eta"><span class="stepnow" data-step>${esc(v.stepText||'')}</span><span class="clock" data-clock="${esc(r.id)}" data-over="${v.over?1:0}">${esc(v.clock)}</span><span class="bar"><i style="width:${v.pct}%"></i></span><span class="etanote">${esc(v.note)}</span></div>`;
   if((mine||admin)&&st==='queued')body+=`<div class="acts"><button class="btn" data-cancel="${esc(r.id)}">Cancel request</button></div>`;
  }else if(st==='error'){
   body=`<div class="flag">Couldn't finish: ${esc(j.error||'unknown problem')}</div><div class="acts">${rerunBtn(r.id)}</div>`;
@@ -375,6 +377,7 @@ function tick(){
   const ov=v.over?'1':'0';if(el.dataset.over!==ov)el.dataset.over=ov;
   const box=el.closest('.eta'),n=box&&box.querySelector('.etanote'),b=box&&box.querySelector('.bar i');
   if(n&&n.textContent!==v.note)n.textContent=v.note;
+  const sp=el.parentElement.querySelector('[data-step]');if(sp&&sp.textContent!==(v.stepText||''))sp.textContent=v.stepText||'';
   if(b)b.style.width=v.pct+'%'});
  renderProc();
 }
