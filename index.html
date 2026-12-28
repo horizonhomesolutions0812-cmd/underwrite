@@ -85,9 +85,10 @@ details.more[open] summary::before{content:"\2212\00a0"}
   <h1>Get the numbers on any address.</h1>
   <p class="sub">Type the address, hit Run numbers. We pull Redfin, Zillow and Realtor.com comps and send back ARV, rehab, max and offer.</p>
   <form class="req" id="reqForm" novalidate>
-   <label for="addr">Property address <small>Street, city, GA and ZIP</small>
+   <label for="addr">Property address <small>Type the street and city, then pick the match</small>
     <input id="addr" name="addr" autocomplete="off" enterkeyhint="go" autocapitalize="words" placeholder="123 Main St, Lawrenceville, GA 30044" required>
    </label>
+   <div class="sug" id="sug" hidden></div>
    <details class="more" id="moreBox">
     <summary>Seller details (optional)</summary>
     <div class="row" style="margin-top:8px">
@@ -141,6 +142,7 @@ details.more[open] summary::before{content:"\2212\00a0"}
 .mis{margin-top:10px;background:rgba(176,87,10,.14);background:color-mix(in srgb,var(--warn) 14%,transparent);color:var(--warn);border:1.5px solid var(--warn);border-radius:10px;padding:8px 12px;font-weight:700;font-size:14px;overflow-wrap:anywhere}
 .flag{overflow-wrap:anywhere;margin-top:10px;background:rgba(192,24,46,.12);background:color-mix(in srgb,var(--bad) 12%,transparent);color:var(--bad);border-radius:10px;padding:8px 12px;font-weight:600;font-size:14px}
 .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.sug{display:grid;gap:6px;margin:-4px 0 10px}.sugi{text-align:left;width:100%;padding:12px 14px;min-height:48px;border:1.5px solid var(--line);border-radius:10px;background:var(--panel);font-size:16px;cursor:pointer;overflow-wrap:anywhere}
 .btn{border:1.5px solid var(--line);background:var(--bg);border-radius:10px;padding:8px 14px;min-height:44px;cursor:pointer;font-weight:600}
 details.dt{margin-top:10px}
 details.dt summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
@@ -221,6 +223,7 @@ async function api(action,body){
   demoTick();
   if(action==='list')return {ok:true,me:'You',admin:true,requests:JSON.parse(JSON.stringify(demo.rows)),meta:{lastBeat:Date.now(),mode:demo.rows.some(r=>r.job&&r.job.status==='working')?'running':'idle',avgMinutes:.4}};
   if(action==='submit'){demo.rows.push({id:'d'+(demo.seq++),address:body.address,notes:body.notes,rehabHint:body.rehabHint,bedsBaths:body.bedsBaths,askingPrice:body.askingPrice,by:'You',createdAt:Date.now(),job:null,override:null});return {ok:true}}
+  if(action==='suggest')return {ok:true,items:[]};
   if(action==='cancel'){demo.rows=demo.rows.filter(r=>r.id!==body.id);return {ok:true}}
   if(action==='adjust'){const r=demo.rows.find(x=>x.id===body.id);if(!r||!r.job||!r.job.result)return {ok:false,error:'id'};const p=r.override||r.job.result;r.override={arv:body.arv,rehab:body.rehab,max:p.max,offer:p.offer,reason:body.reason,note:body.note,by:'You',at:Date.now()};return {ok:true}}
   return {ok:false,error:'unknown'};
@@ -385,13 +388,31 @@ function msg(t,cls){clearTimeout(msgTimer);$('formMsg').textContent=t;$('formMsg
 function cardMsg(b,t){const a=b.closest('.acts');if(!a)return;let p=a.nextElementSibling;if(!p||!p.hasAttribute('data-cardmsg')){p=document.createElement('p');p.className='formmsg err';p.setAttribute('role','status');p.setAttribute('data-cardmsg','1');a.after(p)}p.textContent=t}
 const failText=(d,fallback)=>d&&d.error==='limit'?LIMIT_MSG:d&&d.error==='locked'?LOCK_MSG:d&&d.error==='full'?'The line is full right now. Try again in a few minutes.':d&&d.error==='address'?ADDR_MSG:fallback;
 const addrOk=a=>a.length<=120&&/^\d+\S*\s+\S/.test(a)&&/\bGA\b/i.test(a)&&/(^|\s|,)\d{5}(-\d{4})?$/.test(a);
+let sugT=0,sugSeq=0,sugLast='';
+function sugHide(){$('sug').hidden=true;$('sug').innerHTML=''}
+async function sugAsk(force){
+ const v=$('addr').value.trim().replace(/\s+/g,' ');
+ if(v.length<8||v.length>120||!/^\d+\S*\s+\S+\s+\S/.test(v)||addrOk(v)){sugHide();sugLast='';return []}
+ if(v===sugLast&&!force)return [];
+ sugLast=v;const my=++sugSeq;
+ try{
+  const d=await api('suggest',{q:v});
+  if(my!==sugSeq)return [];
+  const items=(d&&d.ok&&Array.isArray(d.items)?d.items:[]).map(str).filter(Boolean).slice(0,4);
+  if(!items.length){sugHide();return []}
+  $('sug').innerHTML=items.map(a=>`<button type="button" class="sugi">${esc(a)}</button>`).join('');$('sug').hidden=false;
+  return items;
+ }catch(e){return []}
+}
+$('addr').addEventListener('input',()=>{clearTimeout(sugT);sugT=setTimeout(sugAsk,500)});
+$('sug').addEventListener('click',e=>{const b=e.target.closest('.sugi');if(!b)return;$('addr').value=b.textContent;sugHide();sugLast='';msg('');$('goBtn').focus()});
 let pendingDup=null;
 const normOf=a=>a.toLowerCase().replace(/[^a-z0-9]/g,'');
 $('reqForm').addEventListener('submit',async e=>{
  e.preventDefault();
  if($('goBtn').disabled)return;
  const address=$('addr').value.trim().replace(/\s+/g,' ');
- if(!addrOk(address)){msg(ADDR_MSG,'err');$('addr').focus();return}
+ if(!addrOk(address)){clearTimeout(sugT);msg('Looking up the full address…');const found=await sugAsk(true);if(found.length){msg('Pick the matching address, then press Run numbers.','')}else{msg(ADDR_MSG,'err');$('addr').focus()}return}
  for(const id of ['rehab','ask'])if($(id).value.trim()&&num($(id).value)==null){$('moreBox').open=true;msg(NUM_MSG,'err');$(id).focus();return}
  const norm=normOf(address);
  const dup=ordered().reverse().find(r=>normOf(r.address||'')===norm&&(Date.now()-(r.createdAt||0))<14*864e5);
@@ -400,7 +421,7 @@ $('reqForm').addEventListener('submit',async e=>{
  try{
   const d=await api('submit',{address,notes:$('notes').value.trim().slice(0,300),rehabHint:num($('rehab').value),bedsBaths:$('bb').value.trim().slice(0,20),askingPrice:num($('ask').value)});
   if(!d.ok){if(authFail(d))return;msg(failText(d,'Could not send. Try again.'),'err');return}
-  $('reqForm').reset();$('moreBox').open=false;pendingDup=null;$('goBtn').textContent='Run numbers';setFilter('mine');q='';$('search').value='';
+  $('reqForm').reset();sugHide();sugLast='';$('moreBox').open=false;pendingDup=null;$('goBtn').textContent='Run numbers';setFilter('mine');q='';$('search').value='';
   msg('Got it. You are in line. Your numbers show below when they are ready.','ok');
   msgTimer=setTimeout(()=>{if($('formMsg').classList.contains('ok'))msg('')},6000);
   await refresh();setTimeout(()=>{const f=$('list').firstElementChild;if(f)f.scrollIntoView({behavior:'smooth',block:'start'})},300);
